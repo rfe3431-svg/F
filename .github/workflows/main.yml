@@ -1,0 +1,30 @@
+name: macOS 26 VNC
+
+on:
+  workflow_dispatch:
+
+jobs:
+  macos-desktop:
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    steps:
+      - name: Install and Start Tailscale
+        run: |
+          brew install tailscale
+          sudo brew services start tailscale
+          sleep 3
+          sudo tailscale up --accept-dns=false
+
+      - name: Enable Screen Sharing VNC
+        run: |
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -activate -configure -access -on \
+            -clientopts -setvnclegacy -vnclegacy yes \
+            -clientopts -setvncpw -vncpw 12345678 \
+            -restart -agent -privs -all
+
+      - name: Print IP and Keep Alive
+        run: |
+          tailscale ip -4
+          sleep 3300
